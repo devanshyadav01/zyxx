@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+.env*
+test-results/
+
+# Local archives and generated comparison images
+*.zip
+/audit/*/
+!/audit/scripts/
+/audit/index.html
+*.log
+.DS_Store
+Thumbs.db

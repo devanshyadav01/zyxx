@@ -1,0 +1,50 @@
+export const restaurant = {
+  name: "ZYXX Kitchen & Bar",
+  address: "M3M Urbana Premium, Sector 67, Gurugram, Haryana 122102",
+  phones: ["9289967701", "9289967702"],
+  email: "zyxxgurgaon@gmail.com",
+  hours: "12 PM to 12 AM",
+  instagram:
+    "https://www.instagram.com/zyxxgurgaon?hvrq=ODJpYjY2b3Vhc3o3&utm_source=qr",
+  map: "https://www.google.com/maps/search/?api=1&query=ZYXX+Kitchen+%26+Bar+M3M+Urbana+Premium+Sector+67+Gurugram",
+  listing: "https://www.zomato.com/ncr/zyxx-kitchen-bar-sector-67-gurgaon",
+  description:
+    "Join us at M3M Urbana Premium, Sector 67, for global flavours, signature drinks, live music and unforgettable nights in Gurgaon.",
+  founders: "Atul Garg & Ashish Garg",
+  company: "Allied Foods India",
+  year: 2025,
+  menuPDF: "/brand/menu.pdf",
+  bookingURL: null,
+  verifiedReviews: null,
+  offers: null,
+  gallery: [
+    "chicken",
+    "sushi",
+    "pasta",
+    "dessert",
+    "dining",
+    "pizza",
+    "drinks",
+    "bar",
+  ],
+  placeholders:
+    "Illustrative photography. Dishes and interiors may differ at ZYXX.",
+};
+export const photo = (key: string) => "/photos/" + key + ".webp";
+export const categoryPhotos = [
+  "spread",
+  "soup",
+  "salad",
+  "dumplings",
+  "kebab",
+  "sushi",
+  "table",
+  "pizza",
+  "pasta",
+  "indian",
+  "curry",
+  "noodles",
+  "biryani",
+  "bread",
+  "dessert",
+];

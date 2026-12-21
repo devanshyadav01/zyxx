@@ -17,7 +17,7 @@ export default function MenuLayout({ drinks = false, children }: {
         </div>
       </div>
       {children}
-      <a className="btn gold" href={reservationUrl} target="_blank" rel="noopener noreferrer">Reserve a table on WhatsApp ↗</a>
+      <a className="btn gold" href={reservationUrl} target="_blank" rel="noopener noreferrer">Reserve a table on WhatsApp</a>
     </section>
   </Shell>;
 }

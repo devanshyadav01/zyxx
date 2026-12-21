@@ -18,12 +18,12 @@ nav a{position:relative}
 
 .btn,.link,small,summary{text-transform:uppercase;letter-spacing:.15em;font-size:12px;font-weight:600}
 
-.btn,.link{gap:19px;width:fit-content;line-height:1.3}
-.btn{border:1px solid var(--gold);padding:15px 24px;color:var(--gold);transition:.25s}
+.btn,.link{justify-content:center;text-align:center;width:fit-content;max-width:100%;min-height:44px;line-height:1.3;white-space:nowrap}
+.link{gap:12px;transition:color .22s ease}
+.btn{border:1px solid var(--gold);padding:12px 24px;min-height:52px;color:var(--gold);transition:background-color .24s ease,color .24s ease,border-color .24s ease}
 
 span{font:20px/1 Arial}
 .btn:hover,.gold{color:#171510;background:var(--gold)}
-.btn span{color:inherit}
 .gold:hover{background:#ffdfaa}
 
 button{display:none}
@@ -45,7 +45,7 @@ h1 em{font-family:Georgia,serif;font-size:.97em}
 .intro p{font-size:clamp(17px,1.5vw,25px);color:#f4ece0;letter-spacing:.02em}
 
 .actions{gap:36px;margin-top:38px}
-.actions .btn{padding:19px 29px}
+.actions .btn{padding-inline:29px}
 
 .base{position:absolute;bottom:0;left:var(--pad);right:var(--pad);border-top:1px solid #edd2a449;gap:38px;font-size:14px;padding:26px 0;color:#e7dfd1}
 
@@ -70,10 +70,10 @@ details[open] summary:after{content:'−'}
 .center small{justify-content:center}
 .center details,.center .btn{max-width:760px;margin:30px auto 0}
 
-.pair a{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:22px 0}
-.pair span{font-size:.7em}
+.pair a{display:grid;grid-template-columns:minmax(0,1fr);row-gap:20px;border-bottom:1px solid var(--line);padding:22px 0;transition:color .24s ease,border-color .24s ease}
+.pair a:hover{border-color:var(--gold)}
 
-#reserve{margin-top:40px;color:var(--gold)}
+#reserve{margin-top:26px;color:var(--gold)}
 footer{text-align:center;color:#c7b695;padding:44px 20px;font-size:14px}
 
 @media(max-width:1000px){header{height:76px}
@@ -115,7 +115,7 @@ svg{width:15px}
 body{font-size:16px}
 h2,.pair{font-size:9vw}
 header{padding:0 4vw}
-header .btn{gap:9px}
+.btn{min-height:46px;padding:11px 18px;font-size:11px;letter-spacing:.11em}
 summary{font-size:11px}
 }
 
@@ -132,7 +132,6 @@ summary{font-size:11px}
 .split img,.pair img{width:100%;object-fit:cover;display:block;height:clamp(250px,26vw,440px)}
 
 .split img{margin:36px 0 20px}
-.pair a{display:grid;grid-template-columns:1fr auto;row-gap:20px}
 .pair img{grid-column:1/-1;height:32vw}
 
 #photos{margin:38px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
@@ -161,7 +160,6 @@ header .btn{padding:10px;letter-spacing:.08em}
 @media(max-width:370px){.actions{gap:8px}
 .actions .btn,.link{font-size:9px}
 .base{font-size:11px}
-header .btn span{display:none}
 }
 
 
@@ -172,11 +170,10 @@ dialog button:hover{background:#000;color:var(--gold)}
 dialog img{touch-action:pan-y}
 button{cursor:pointer}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
-#reserve a{display:inline-block;padding-block:6px}
+#reserve > a,#reserve p a{display:inline-flex;align-items:center;min-height:44px}
 #reserve p{overflow-wrap:anywhere}
 nav.open{max-height:calc(100dvh - 76px);overflow:auto}
 .split>div{min-width:0}
-#visit .link{width:auto}
 #about details[open] h3{margin-top:0}
 @media(max-width:1100px){nav{gap:1.7vw}
 }
@@ -189,10 +186,9 @@ nav.open{max-height:calc(100dvh - 76px);overflow:auto}
 }
 
 #photos img{height:auto;aspect-ratio:4/5}
-#menus>.link{margin-top:28px}
 .catalogue{padding-top:145px;min-height:80vh;max-width:1350px;margin:auto}
 .catalogue p{margin-left:0}
-.catalogue .link{margin-block:26px}
+.catalogue .link{margin-block:12px}
 .catalogue h1{font-size:clamp(40px,6vw,84px);overflow-wrap:anywhere}
 .catalogue ul{padding:0;list-style:none}
 .catalogue li a{display:flex;justify-content:space-between;gap:20px;padding:17px 0;border-bottom:1px solid var(--line)}
@@ -201,7 +197,12 @@ nav.open{max-height:calc(100dvh - 76px);overflow:auto}
 @media(max-width:720px){.catalogue li a{flex-wrap:wrap;gap:6px 14px}}
 .brand {display:block;flex-shrink:0}
 .brand img {width:clamp(124px,12vw,185px);height:auto;display:block}
-#reserve .btn {padding:16px 18px;display:flex;max-width:100%;margin-bottom:25px}
+.visit-actions{display:grid;gap:16px;width:min(100%,320px);margin-bottom:25px}
+.visit-actions .btn{width:100%;min-height:52px;padding:12px 14px}
+.directions{gap:10px;background:transparent}
+.directions svg{flex:none;width:18px;height:18px;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:720px){.visit-actions{width:100%}.visit-actions .btn{min-height:48px}}
+@media(prefers-reduced-motion:reduce){.btn,.link,.pair a{transition:none}}
 .menu-page {max-width:1440px;margin:auto;padding-top:152px;min-height:85vh}
 .menu-page h1 {font-size:clamp(52px,6vw,95px)}
 .menu-bar,.menu-switch,.menu-tools,.drink-controls,.drink-controls>div,.results {display:flex;align-items:center;gap:18px}
@@ -236,7 +237,7 @@ nav.open{max-height:calc(100dvh - 76px);overflow:auto}
 .menu-bar .link{padding:10px 0}
 .dish-list span{max-width:110px}
 }
-@media(max-width:420px){.brand img{width:29vw}header .btn{letter-spacing:.04em;padding:11px 9px;gap:5px}}
+@media(max-width:420px){.brand img{width:29vw}header .btn{letter-spacing:.04em;padding:11px 12px}}
 
 .developer-credit {
   display: flex;

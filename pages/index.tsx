@@ -21,8 +21,7 @@ export default function Home() {
       </h1>
       <p>Food. Drinks. Music. Unforgettable Nights.</p>
       <div className="actions">
-        <a className="btn gold" href="/menu/">Explore menus <span>&#8599;</span>
-      </a>
+        <a className="btn gold" href="/menu/">Explore menus</a>
       <a className="link" href="#ambience">Discover ZYXX <span>&#8595;</span>
     </a>
   </div>
@@ -86,11 +85,9 @@ export default function Home() {
       <small>Food &amp; Drinks</small>
       <div className="pair">
         <a href="/menu/" aria-label="Food Menu">
-          <img loading="lazy" src="/photos/DSC04053-960.webp" width="960" height="1440" alt="A platter served at ZYXX" />Food Menu <span>&#8599;</span>
-        </a>
+          <img loading="lazy" src="/photos/DSC04053-960.webp" width="960" height="1440" alt="A platter served at ZYXX" />Food Menu</a>
         <a href="/drinks/" aria-label="Beverage Menu">
-          <img loading="lazy" src="/photos/DSC04081-960.webp" width="960" height="1440" alt="Orange cocktail in a stemmed glass" />Beverage Menu <span>&#8599;</span>
-        </a>
+          <img loading="lazy" src="/photos/DSC04081-960.webp" width="960" height="1440" alt="Orange cocktail in a stemmed glass" />Beverage Menu</a>
       </div>
     </section>
     <section id="experience" className="split">
@@ -133,8 +130,7 @@ export default function Home() {
     <p>At ZYXX, we believe that the best experiences happen when great food, refreshing drinks, good music and wonderful people come together.</p>
     <p>Come for the food. Stay for the drinks. Return for the vibe.</p>
     <Gallery />
-    <a className="btn" href={restaurant.sameAs}>View on Instagram <span>&#8599;</span>
-  </a>
+    <a className="btn" href={restaurant.sameAs}>View on Instagram</a>
 </section>
 <section className="split" id="visit">
 <div>
@@ -147,9 +143,17 @@ export default function Home() {
 <div>
 <h3>Visit ZYXX Kitchen &amp; Bar</h3>
 <p>M3M Urbana Premium, Sector 67, Gurugram, Haryana 122102<br />12 PM to 12 AM</p>
-<a className="link" href="https://www.google.com/maps/search/?api=1&amp;query=ZYXX+Kitchen+and+Bar+M3M+Urbana+Premium+Sector+67+Gurugram+122102">Get directions ↗</a>
 <div id="reserve">
-<a className="btn gold" href={reservationUrl} target="_blank" rel="noopener noreferrer">Reserve on WhatsApp ↗</a>
+  <div className="visit-actions">
+    <a className="btn directions" href="https://www.google.com/maps/search/?api=1&amp;query=ZYXX+Kitchen+and+Bar+M3M+Urbana+Premium+Sector+67+Gurugram+122102">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M20 10Q20 15 12 22Q4 15 4 10A8 8 0 1 1 20 10Z" />
+        <circle cx="12" cy="10" r="3" />
+      </svg>
+      Get directions
+    </a>
+    <a className="btn gold" href={reservationUrl} target="_blank" rel="noopener noreferrer">Reserve on WhatsApp</a>
+  </div>
 <h3>Call to reserve a table</h3>
 <a href="tel:+919289967701">9289967701</a> &nbsp; / &nbsp; <a href="tel:+919289967702">9289967702</a>
 <p>

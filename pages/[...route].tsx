@@ -46,9 +46,9 @@ export default function Page(props: Props) {
     <h1>{title}</h1>
     {dish && <><p>{dish.description}</p><h3 className="prices">{dish.price}</h3></>}
     <ul>{entries.map(item => <li key={item.href}><a href={item.href}>
-      {item.name}<span>{item.price ?? "↗"}</span></a></li>)}</ul>
-    <a className="link" href="/menu/">Browse food menu ↗</a>
-    <a className="link" href="/drinks/">Browse beverage menu ↗</a>
+      {item.name}{item.price && <span>{item.price}</span>}</a></li>)}</ul>
+    <a className="link" href="/menu/">Browse food menu</a>
+    <a className="link" href="/drinks/">Browse beverage menu</a>
     <a className="btn gold" href={reservationUrl} target="_blank" rel="noopener noreferrer">Reserve a table</a>
   </section></Shell>;
 }

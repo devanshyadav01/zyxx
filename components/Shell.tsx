@@ -46,7 +46,7 @@ export function Shell({ children, title, home = false }: {
           onClick={() => setOpen(false)} className={active === id ? "active" : ""}
           aria-current={active === id ? "location" : undefined}>{label}</a>)}
       </nav>
-      <a className="btn" href={reservationUrl} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>Reserve a table <span>↗</span></a>
+      <a className="btn" href={reservationUrl} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>Reserve a table</a>
       <button aria-label="Toggle navigation" aria-expanded={open} aria-controls="nav"
         onClick={() => setOpen(!open)}>{open ? "×" : "☰"}</button>
     </header>

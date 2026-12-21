@@ -1,223 +1,88 @@
-const fs = require("node:fs"),
-  path = require("node:path"),
-  assert = require("node:assert/strict");
-const { chromium } = require("playwright"),
-  server = require("./serve.cjs");
-const out = path.resolve(__dirname, "../out"),
-  evidence = path.resolve(__dirname, "../audit/states");
-const files = fs
-  .readdirSync(out, { recursive: true })
-  .filter((x) => x.endsWith(".html"));
-const errors = [],
-  checks = [];
-function verify(value, name) {
-  assert.ok(value, name);
-  checks.push(name);
-}
-async function run() {
-  let links = 0;
-  for (const name of files) {
-    const html = fs.readFileSync(path.join(out, name), "utf8");
-    assert(!/yumix/i.test(html), "Reference branding " + name);
-    assert(
-      html.includes("ZYXX") &&
-        html.includes("9289967701") &&
-        html.includes("9289967702") &&
-        html.includes("zyxxgurgaon@gmail.com"),
-      name,
-    );
-    for (const m of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
-      let file = decodeURIComponent(m[1].split(/[?#]/)[0]);
-      if (file.endsWith("/")) file += "index.html";
-      assert(fs.existsSync(path.join(out, file)), name + " " + file);
-      links++;
+const fs = require("node:fs");
+const assert = require("node:assert/strict");
+const path = require("node:path");
+const { chromium } = require("playwright");
+const server = require("./serve.cjs");
+const out = path.resolve(__dirname, "../out");
+const read = file => fs.readFileSync(path.join(out,file), "utf8");
+
+function checkExport() {
+  const home = read("index.html"); for(let i=3;i<=19;i++) assert(fs.existsSync(path.join(out,"beverages",i+".webp")));
+  const files = fs.readdirSync(out, {recursive:true}).filter(file => file.endsWith(".html"));
+  assert(files.length >= 170, "Missing static routes");
+  const photos = new Set();
+  for (const file of files) {
+    const html = read(file); if(html.includes("<footer>")) assert.match(html, /Developed with.*credit-heart.*map<span>z<\/span>y/i);
+    for (const [,url] of html.matchAll(/(?:src|href)="(\/[^"]*)"/g)) {
+      const target = decodeURIComponent(url.split(/[?#]/)[0]);
+      const file = path.join(out,target,target.endsWith("/") ? "index.html" : "");
+      assert(fs.existsSync(file), "Missing local file " + file);
+    }
+    for (const [,url] of html.matchAll(/<img [^>]*src="([^"]*)"/g)) {
+      if(url === "/brand/logo.svg" || url === "/beverages/3.webp") continue;
+      assert.match(url, /^\/photos\/DSC\d+-\d+.webp$/);
+      photos.add(url);
     }
   }
-  verify(
-    files.filter((f) => f.startsWith("food-item")).length === 136,
-    "136 exported dishes",
-  );
-  verify(
-    files.filter((f) => f.startsWith("food-categories")).length === 16,
-    "All categories and index",
-  );
-  verify(
-    links > 1000,
-    links + " internal links and assets across " + files.length + " HTML files",
-  );
-  console.log(checks.join("\n"));
-  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const root = "http://127.0.0.1:" + server.address().port;
-  const browser = await chromium.launch({
-    channel: process.env.CHROME_CHANNEL || "chrome",
-    headless: true,
-  });
+  const gallery=require("../data/gallery.json");
+  assert.equal(new Set(gallery.map(p=>p.src)).size, gallery.length);
+  assert.equal(photos.size,gallery.length);
+  assert(home.includes("https://wa.me/919289967701?text="));
+  const cards = home.match(/<section id="menus">[\s\S]*?<\/section>/)[0];
+  assert.deepEqual([...cards.matchAll(/href="([^"]+)"/g)].map(m=>m[1]), ["/menu/", "/drinks/"]);
+  for (const html of [home, read("menu/index.html"), read("drinks/index.html")]) {
+    assert.doesNotMatch(html, /browse food categories|\bdownload\b|href="[^"]*\.pdf/i);
+  }
+  for (const [,id] of home.matchAll(/href="#([^"]+)"/g)) assert(home.includes('id="'+id+'"'), id);
+  for (const phrase of ["DSC04011-2160.webp","9289967701","9289967702","zyxxgurgaon@gmail.com",
+    "Atul Garg","Ashish Garg","Allied Foods India","12 PM to 12 AM","2025","122102",
+    "instagram.com/zyxxgurgaon","The Art of Ambience","About ZYXX","Multi-Cuisine Delights",
+    "Corporate &amp; Social Gatherings","/drinks/","/menu/"]) assert(home.includes(phrase), phrase);
+  for (const name of ["menu","drinks"]) assert(read("brand/"+name+".pdf").startsWith("%PDF"));
+  console.log("Verified",files.length,"HTML files, local links, photos, menus and venue details");
+}
+
+async function checkBrowser() {
+  const offline = process.argv.includes("--offline");
+  if (!offline) await new Promise(resolve => server.listen(0,"127.0.0.1",resolve));
+  const browser = await chromium.launch({channel: process.env.CHROME_CHANNEL || "chrome"});
   try {
-    for (const [width, height] of [
-      [1440, 900],
-      [768, 1024],
-      [390, 844],
-    ]) {
-      const p = await browser.newPage({
-        viewport: { width, height },
-        reducedMotion: "no-preference",
+    for(const width of [360,768,1440]){
+      const page = await browser.newPage({viewport:{width,height:900},reducedMotion:"reduce"});
+      const errors=[];
+      page.on("pageerror",e=>errors.push(e.message));
+      page.setDefaultTimeout(6000);
+      if (offline) await page.route("**/*", route => {
+        const key = decodeURIComponent(new URL(route.request().url()).pathname);
+        const file = path.resolve(out, "."+key, key.endsWith("/")?"index.html":"");
+        if (!file.startsWith(out+path.sep) || !fs.existsSync(file)) return route.abort();
+        return route.fulfill({path:file});
       });
-      const folder = path.join(evidence, String(width));
-      fs.mkdirSync(folder, { recursive: true });
-      const snap = async (name) =>
-        p.screenshot({
-          path: path.join(folder, name + ".jpg"),
-          quality: 91,
-          type: "jpeg",
-          timeout: 30000,
-        });
-      p.on("pageerror", (e) => errors.push(e.message));
-      p.on("console", (m) => {
-        if (
-          m.type() === "error" &&
-          /hydration|hydrated|react error/i.test(m.text())
-        )
-          errors.push(m.text());
-      });
-      await p.route("**/*", (rt) =>
-        rt.request().url().startsWith(root)
-          ? rt.continue()
-          : rt.fulfill({ status: 204, body: "" }),
-      );
-      p.setDefaultTimeout(16000);
-      await p.goto(root);
-      await p.waitForTimeout(1600);
-      verify(
-        await p
-          .locator(".hero h1")
-          .evaluate((e) => getComputedStyle(e).opacity === "1"),
-        width + " hero entrance",
-      );
-      if (width < 992) {
-        await p.locator(".toggle").click();
-        await p.waitForTimeout(475);
-        await snap("mobile-open");
-        verify(await p.locator("nav").isVisible(), width + " open menu");
-        await p.keyboard.press("Escape");
-        await p.waitForTimeout(520);
-        verify(
-          !(await p.locator("nav").isVisible()),
-          width + " escape closes menu",
-        );
-      } else {
-        const menu = p.locator('nav a[href="/menu/"]');
-        await menu.hover();
-        await p.waitForTimeout(650);
-        await snap("nav-hover");
-        verify(
-          (await menu.evaluate((e) => getComputedStyle(e).color)) ===
-            "rgb(255, 225, 0)",
-          "Menu hover",
-        );
+      await page.goto(offline ? "http://zyxx.test/" : "http://127.0.0.1:"+server.address().port+"/",{waitUntil:"networkidle"});
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth && document.querySelector(".hero").naturalWidth>0));
+      if(width<1001) await page.locator("header button").click();
+      await page.locator("nav a[href='#gallery']").click();
+      await page.locator("#photos button").first().click();
+      await page.locator("dialog[open] img").waitFor();
+      const src = await page.locator("dialog img").getAttribute("src");
+      await page.keyboard.press("ArrowRight");
+      await page.waitForFunction(old=>document.querySelector("dialog img").getAttribute("src")!==old,src);
+      await page.keyboard.press("Escape");
+      await page.locator("dialog").waitFor({state:"hidden"});
+      const homepage = new URL("/",page.url()).href;
+      page.on("download",()=>errors.push("Unexpected menu download"));
+      for (const [url,selector] of [["/menu/",".dish-list a"],["/drinks/",".drink-sheet img"]]) {
+        await page.goto(homepage,{waitUntil:"networkidle"});
+        await page.locator('#menus a[href="'+url+'"] img').click();
+        await page.waitForURL(homepage.slice(0,-1)+url);
+        await page.locator(selector).first().waitFor();
+        assert.equal(await page.locator('a[download],a[href$=".pdf"]').count(),0);
       }
-      const hero = p.locator(".heroActions .btn");
-      await hero.hover();
-      await p.waitForTimeout(1050);
-      await snap("hero-hover");
-      verify(
-        await hero.evaluate(
-          (e) => getComputedStyle(e).backgroundColor === "rgb(255, 233, 64)",
-        ),
-        width + " button hover",
-      );
-      const card = p.locator(".categoryGrid a").first();
-      await card.evaluate((e) => e.scrollIntoView({ block: "center" }));
-      await p.waitForTimeout(1250);
-      await card.hover();
-      await p.waitForTimeout(650);
-      await snap("card-hover");
-      verify(
-        await card
-          .locator(".photo span")
-          .evaluate((e) => +getComputedStyle(e).opacity === 1),
-        width + " card hover",
-      );
-      const q = p.locator(".questions button").first();
-      await q.evaluate((e) => e.scrollIntoView({ block: "center" }));
-      await p.waitForTimeout(950);
-      await q.click();
-      await p.waitForTimeout(500);
-      await snap("faq-open");
-      verify(
-        (await q.getAttribute("aria-expanded")) === "true" &&
-          (await p.locator("#answer-0").evaluate((e) => e.offsetHeight > 0)),
-        width + " FAQ open",
-      );
-      await q.click();
-      await p.locator(".gpic").first().click();
-      await p.locator("dialog[open]").waitFor();
-      await p.keyboard.press("ArrowRight");
-      verify(
-        (await p.locator("dialog small").textContent()).startsWith("2 /"),
-        width + " lightbox navigation",
-      );
-      await p.keyboard.press("Escape");
-      const slide = await p
-        .locator('.note[aria-hidden="false"] h6')
-        .textContent();
-      await p.getByLabel("Next slide").click();
-      verify(
-        slide !==
-          (await p.locator('.note[aria-hidden="false"] h6').textContent()),
-        width + " carousel",
-      );
-      verify(
-        await p.locator(".signup input").evaluate((e) => !e.checkValidity()),
-        width + " empty subscription invalid",
-      );
-      if (width === 1440) {
-        await p.goto(root + "/menu/");
-        await p.locator(".pager button").first().click();
-        verify(
-          (await p.locator(".pager button").count()) === 2,
-          "Menu next page",
-        );
-        await p.locator(".pager button").first().click();
-        await p.goto(root + "/food-categories/");
-        await p.locator(".pager button").first().click();
-        verify(
-          (await p.locator(".categoryGrid a").count()) === 7,
-          "Category pagination",
-        );
-        await p.goto(root + "/contact-us/");
-        const form = p.locator(".info-contact-card form");
-        verify(
-          await form.evaluate((e) => !e.checkValidity()),
-          "Blank contact invalid",
-        );
-        await form.locator("[name=name]").fill("Test");
-        await form.locator("[name=email]").fill("invalid");
-        await form.locator("textarea").fill("Test only");
-        verify(
-          await form.evaluate((e) => !e.checkValidity()),
-          "Email validation",
-        );
-        await form.locator("[name=email]").fill("test@example.com");
-        verify(
-          await form.evaluate((e) => e.checkValidity()),
-          "Valid enquiry, no submission",
-        );
-      }
-      await p.close();
-      console.log(width, "passed");
+      assert.deepEqual(errors,[]);
+      await page.close();
     }
-    verify(errors.length === 0, JSON.stringify(errors));
-    fs.writeFileSync(
-      path.join(evidence, "results.json"),
-      JSON.stringify({ checks, errors }, null, 2),
-    );
-  } finally {
-    await browser.close();
-  }
+  } finally { await browser.close(); }
 }
-run()
-  .catch((e) => {
-    console.error(e);
-    process.exitCode = 1;
-  })
-  .finally(() => server.close());
+checkExport();
+if(!process.argv.includes("--static")) checkBrowser().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());
+

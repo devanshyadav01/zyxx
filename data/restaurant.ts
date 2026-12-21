@@ -1,50 +1,28 @@
 export const restaurant = {
-  name: "ZYXX Kitchen & Bar",
-  address: "M3M Urbana Premium, Sector 67, Gurugram, Haryana 122102",
-  phones: ["9289967701", "9289967702"],
-  email: "zyxxgurgaon@gmail.com",
-  hours: "12 PM to 12 AM",
-  instagram:
-    "https://www.instagram.com/zyxxgurgaon?hvrq=ODJpYjY2b3Vhc3o3&utm_source=qr",
-  map: "https://www.google.com/maps/search/?api=1&query=ZYXX+Kitchen+%26+Bar+M3M+Urbana+Premium+Sector+67+Gurugram",
-  listing: "https://www.zomato.com/ncr/zyxx-kitchen-bar-sector-67-gurgaon",
-  description:
-    "Join us at M3M Urbana Premium, Sector 67, for global flavours, signature drinks, live music and unforgettable nights in Gurgaon.",
-  founders: "Atul Garg & Ashish Garg",
-  company: "Allied Foods India",
-  year: 2025,
-  menuPDF: "/brand/menu.pdf",
-  bookingURL: null,
-  verifiedReviews: null,
-  offers: null,
-  gallery: [
-    "chicken",
-    "sushi",
-    "pasta",
-    "dessert",
-    "dining",
-    "pizza",
-    "drinks",
-    "bar",
+  "@context": "https://schema.org",
+  "@type": "Restaurant",
+  "name": "ZYXX Kitchen & Bar",
+  "telephone": [
+    "+919289967701",
+    "+919289967702"
   ],
-  placeholders:
-    "Illustrative photography. Dishes and interiors may differ at ZYXX.",
-};
-export const photo = (key: string) => "/photos/" + key + ".webp";
-export const categoryPhotos = [
-  "spread",
-  "soup",
-  "salad",
-  "dumplings",
-  "kebab",
-  "sushi",
-  "table",
-  "pizza",
-  "pasta",
-  "indian",
-  "curry",
-  "noodles",
-  "biryani",
-  "bread",
-  "dessert",
-];
+  "email": "zyxxgurgaon@gmail.com",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "M3M Urbana Premium, Sector 67",
+    "addressLocality": "Gurugram",
+    "addressRegion": "Haryana",
+    "postalCode": "122102",
+    "addressCountry": "IN"
+  },
+  "sameAs": "https://www.instagram.com/zyxxgurgaon/",
+  "image": "/photos/DSC04011-2160.webp",
+  "foundingDate": "2025",
+  "openingHoursSpecification": {
+    "@type": "OpeningHoursSpecification",
+    "opens": "12:00",
+    "closes": "00:00"
+  }
+} as const;
+
+export const reservationUrl = "https://wa.me/" + restaurant.telephone[0].slice(1) + "?text=" + encodeURIComponent("Hello ZYXX Kitchen & Bar, I would like to reserve a table. Please confirm availability.\nDate: \nTime: \nGuests: \nName: ");

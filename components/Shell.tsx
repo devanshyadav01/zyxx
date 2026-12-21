@@ -1,241 +1,65 @@
-import { useEffect, useState, ReactNode } from "react";
+import { reservationUrl } from "../data/restaurant";
 import Head from "next/head";
-import { ArrowRight, Phone, Mail, MapPin } from "lucide-react";
-import { Button, Instagram } from "./Shared";
-import { restaurant as r, photo } from "../data/restaurant";
-const nav = [
-  ["Home", "/"],
-  ["Menu", "/menu/"],
-  ["Food Categories", "/food-categories/"],
-  ["About", "/about/"],
-  ["Blog", "/blog/"],
+import { useEffect, useState, type ReactNode } from "react";
+
+const sections = [
+  ["home", "Home"], ["ambience", "Ambience"], ["about", "About"],
+  ["menus", "Menus"], ["experience", "Experiences"],
+  ["gallery", "Gallery"], ["visit", "Contact"]
 ];
-const links = [
-  ["Contact Us", "/contact-us/"],
-  ["Terms & Conditions", "/terms-conditions/"],
-  ["Privacy Policy", "/privacy-policy/"],
-  ["Style Guide", "/style-guide/"],
-  ["Food Menu PDF", r.menuPDF],
-];
-function Header({ path }: { path: string }) {
-  const [show, set] = useState(false);
+
+export function Shell({ children, title, home = false }: {
+  children: ReactNode; title: string; home?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(home ? "home" : "menus");
   useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") set(false);
+    function update() {
+      if (!home) return;
+      const visible = sections.filter(([id]) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= 145);
+      setActive(window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2
+        ? "visit" : visible.at(-1)?.[0] ?? "home");
+    }
+    function escape(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    window.addEventListener("keydown", escape);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      window.removeEventListener("keydown", escape);
     };
-    document.addEventListener("keydown", key);
-    return () => document.removeEventListener("keydown", key);
-  }, []);
-  return (
-    <header
-      className={
-        links.slice(1, 4).some((x) => x[1] === path) || path === "/404/"
-          ? "utilityHeader"
-          : "siteHeader"
-      }
-    >
-      <div className="wrap navBar">
-        <a href="/" aria-label="ZYXX home" className="logo">
-          <img src="/brand/logo.svg" alt="ZYXX Kitchen & Bar" />
-        </a>
-        <i />
-        <nav
-          id="navigation"
-          aria-label="Main navigation"
-          className={show ? "shown" : ""}
-        >
-          {nav
-            .filter(
-              (_, i) =>
-                i !== 2 ||
-                !(
-                  links.slice(1, 4).some((x) => x[1] === path) ||
-                  path === "/404/"
-                ),
-            )
-            .map(([name, url]) => (
-              <a
-                href={url}
-                key={url}
-                aria-current={url === path ? "page" : undefined}
-              >
-                {name}
-              </a>
-            ))}
-          <Button href="/contact-us/" variant="light" small>
-            Contact Us
-          </Button>
-        </nav>
-        <Button href="/contact-us/" small variant="light">
-          Contact Us
-        </Button>
-        <button
-          className="toggle"
-          aria-label={show ? "Close menu" : "Open menu"}
-          aria-expanded={show}
-          aria-controls="navigation"
-          onClick={() => set(!show)}
-        >
-          <span />
-          <span />
-          <span />
-        </button>
-      </div>
+  }, [home]);
+  const prefix = home ? "#" : "/#";
+  return <>
+    <Head>
+      <title>{title + " | ZYXX Kitchen & Bar, Gurgaon"}</title>
+      <meta name="theme-color" content="#0c0d0d" />
+    </Head>
+    <header>
+      <a className="brand" href={prefix+"home"} onClick={() => setOpen(false)}><img src="/brand/logo.svg" alt="ZYXX Kitchen & Bar" width="174" height="54" /></a>
+      <nav id="nav" className={open ? "open" : ""} aria-label="Main">
+        {sections.map(([id, label]) => <a key={id} href={id === "menus" ? "/menu/" : prefix+id}
+          onClick={() => setOpen(false)} className={active === id ? "active" : ""}
+          aria-current={active === id ? "location" : undefined}>{label}</a>)}
+      </nav>
+      <a className="btn" href={reservationUrl} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>Reserve a table <span>↗</span></a>
+      <button aria-label="Toggle navigation" aria-expanded={open} aria-controls="nav"
+        onClick={() => setOpen(!open)}>{open ? "×" : "☰"}</button>
     </header>
-  );
-}
-function CTA() {
-  const [draft, set] = useState("");
-  return (
-    <section className="section pattern signup">
-      <div className="wrap">
-        <div data-reveal className="signupInner">
-          <div className="photoStack" aria-hidden>
-            {["bar", "pizza", "chef"].map((k) => (
-              <img src={photo(k)} key={k} alt="" loading="lazy" />
-            ))}
-          </div>
-          <div>
-            <span>Eat. Drink. Celebrate. Repeat.</span>
-            <h2>Sign Up for ZYXX Updates</h2>
-            <p>
-              Stay in touch with our kitchen and bar. Request updates about
-              food, drinks, music and celebrations in Sector 67, Gurgaon.
-            </p>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const a = new FormData(e.currentTarget).get("email");
-                const url =
-                  "mailto:" +
-                  r.email +
-                  "?subject=ZYXX%20updates&body=" +
-                  encodeURIComponent(
-                    "Please send me ZYXX menu and event updates at " + a + ".",
-                  );
-                set(url);
-                window.location.href = url;
-              }}
-            >
-              <input
-                aria-label="Email address"
-                type="email"
-                name="email"
-                placeholder="Enter your email address"
-                required
-              />
-              <button className="btn yellow">
-                Subscribe <ArrowRight size={17} />
-              </button>
-            </form>
-            {draft && (
-              <small role="status">
-                Send the draft in your email app to request updates.{" "}
-                <a href={draft}>Reopen draft</a>
-              </small>
-            )}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-function Footer() {
-  return (
-    <footer className="charcoal">
-      <div className="wrap">
-        <div className="footGrid">
-          <div>
-            <a href="/">
-              <img src="/brand/logo.svg" alt="ZYXX Kitchen & Bar" />
-            </a>
-            <p>{r.description}</p>
-            <a href={r.instagram}>
-              Follow us on <Instagram />
-            </a>
-          </div>
-          {[nav, links].map((list, i) => (
-            <div key={i}>
-              <h6>{i ? "Useful Links" : "Quick Links"}</h6>
-              {list.map(([n, u]) => (
-                <a key={u} href={u}>
-                  {n}
-                </a>
-              ))}
-            </div>
-          ))}
-          <div>
-            <h6>Get In Touch</h6>
-            <a href={"tel:+91" + r.phones[0]}>
-              <Phone />
-              {r.phones[0]}
-            </a>
-            <a href={"tel:+91" + r.phones[1]}>
-              <Phone />
-              {r.phones[1]}
-            </a>
-            <a href={"mailto:" + r.email}>
-              <Mail />
-              {r.email}
-            </a>
-            <a href={r.map}>
-              <MapPin />
-              {r.address}
-            </a>
-          </div>
-        </div>
-        <div className="copyright">
-          © {r.year} {r.company} · ZYXX Kitchen & Bar　 {r.placeholders}
-        </div>
+    <main onClickCapture={() => { if (open) setOpen(false); }}>{children}</main>
+    <footer>ZYXX — Where Gurgaon Comes Alive.<br />A Venture of Allied Foods India<br />
+      Founded by Atul Garg &amp; Ashish Garg | Est. 2025
+      <div className="developer-credit">
+        Developed with
+        <svg className="credit-heart" viewBox="0 0 24 24" role="img" aria-label="love">
+          <path d="M12 21 3.5 12.6C-2 7 5.8-1 12 5.7 18.2-1 26 7 20.5 12.6Z" />
+        </svg>
+        by <strong className="mapzy-wordmark">map<span>z</span>y</strong>
       </div>
     </footer>
-  );
-}
-export function Shell({
-  path,
-  title,
-  children,
-  cta = true,
-  description = r.description,
-}: {
-  path: string;
-  title: string;
-  children: ReactNode;
-  cta?: boolean;
-  description?: string;
-}) {
-  return (
-    <>
-      <Head>
-        <title>{"ZYXX Kitchen & Bar | " + title + " · Gurugram"}</title>
-        <meta name="description" content={description} />
-        <meta property="og:title" content={title + " | ZYXX Kitchen & Bar"} />
-        <meta property="og:description" content={description} />
-        <meta property="og:type" content="website" />
-        <meta name="theme-color" content="#111418" />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "Restaurant",
-              name: r.name,
-              address: r.address,
-              telephone: r.phones.map((n) => "+91" + n),
-              email: r.email,
-              sameAs: [r.instagram, r.listing],
-              servesCuisine: ["Indian", "Asian", "Mediterranean", "Italian"],
-              hasMap: r.map,
-            }),
-          }}
-        />
-      </Head>
-      <Header path={path} />
-      <main>
-        {children}
-        {cta && <CTA />}
-      </main>
-      <Footer />
-    </>
-  );
+  </>;
 }

@@ -269,4 +269,13 @@ nav.open{max-height:calc(100dvh - 76px);overflow:auto}
   letter-spacing: -.045em;
   padding-bottom: 3px;
 }
-.mapzy-wordmark span { color: #12bb7b; font: inherit; }
+.mapzy-wordmark span {
+  display: inline-block;
+  width: .5em;
+  margin-inline: .035em;
+  color: transparent;
+  background: url("/brand/mapzy-z.svg") center 55% / contain no-repeat;
+}
+@media (forced-colors: active) {
+  .mapzy-wordmark span { color: inherit; background: none; }
+}

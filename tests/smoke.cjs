@@ -19,7 +19,7 @@ function checkExport() {
       assert(fs.existsSync(file), "Missing local file " + file);
     }
     for (const [,url] of html.matchAll(/<img [^>]*src="([^"]*)"/g)) {
-      if(url === "/brand/logo.svg" || url === "/beverages/3.webp") continue;
+      if(url === "/brand/logo.svg" || url === "/beverages/3.webp" || url === "/food/3.webp") continue;
       assert.match(url, /^\/photos\/DSC\d+-\d+.webp$/);
       photos.add(url);
     }
@@ -62,6 +62,8 @@ async function checkBrowser() {
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth && document.querySelector(".hero").naturalWidth>0));
       if(width<1001) await page.locator("header button").click();
       await page.locator("nav a[href='#gallery']").click();
+      await page.getByRole("button",{name:"Bar",exact:true}).click();
+      assert.equal(await page.locator("#photos button").count(),3);
       await page.locator("#photos button").first().click();
       await page.locator("dialog[open] img").waitFor();
       const src = await page.locator("dialog img").getAttribute("src");
@@ -71,11 +73,19 @@ async function checkBrowser() {
       await page.locator("dialog").waitFor({state:"hidden"});
       const homepage = new URL("/",page.url()).href;
       page.on("download",()=>errors.push("Unexpected menu download"));
-      for (const [url,selector] of [["/menu/",".dish-list a"],["/drinks/",".drink-sheet img"]]) {
+      for (const [url,selector] of [["/menu/",".drink-sheet img"],["/drinks/",".drink-sheet img"]]) {
         await page.goto(homepage,{waitUntil:"networkidle"});
         await page.locator('#menus a[href="'+url+'"] img').click();
         await page.waitForURL(homepage.slice(0,-1)+url);
         await page.locator(selector).first().waitFor();
+        const pages = url === "/menu/" ? 10 : 17;
+        assert.equal(await page.locator(".drink-controls option").count(), pages);
+        await page.locator(".drink-controls button").nth(1).click();
+        await page.locator(".drink-sheet img").evaluate(img=>img.decode());
+        await page.getByText("Zoom in",{exact:true}).click();
+        assert(await page.locator(".drink-sheet.enlarged").count());
+        await page.locator(".drink-controls select").selectOption(String(pages-1));
+        assert(await page.locator(".drink-controls button").nth(1).isDisabled());
         assert.equal(await page.locator('a[download],a[href$=".pdf"]').count(),0);
       }
       assert.deepEqual(errors,[]);

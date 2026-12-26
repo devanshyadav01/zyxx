@@ -1,8 +1,12 @@
 import { useRef, useState } from "react";
 
-import photos from "../data/gallery.json";
+import gallery from "../data/gallery.json";
+
+const filters = ["All", "Bar", "Food", "Drinks", "Interiors", "Outdoors"];
 
 export default function Gallery() {
+  const [category, setCategory] = useState("All");
+  const photos = category === "All" ? gallery : gallery.filter(photo => photo.category === category);
   const dialog = useRef<HTMLDialogElement>(null);
   const startX = useRef(0);
   const [current, setCurrent] = useState<number | null>(null);
@@ -10,6 +14,12 @@ export default function Gallery() {
     setCurrent(i => ((i ?? 0) + step + photos.length) % photos.length);
   }
   return <>
+    <div className="gallery-filters" role="group" aria-label="Filter gallery">
+      {filters.map(name => <button key={name} type="button" aria-pressed={category === name}
+        aria-controls="photos" onClick={() => { setCurrent(null); setCategory(name); }}>
+        {name}
+      </button>)}
+    </div>
     <div id="photos">
       {photos.map((photo, i) => <button key={photo.src} aria-label={"Enlarge " + photo.alt}
         onClick={() => { setCurrent(i); dialog.current?.showModal(); }}>

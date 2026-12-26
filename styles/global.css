@@ -134,7 +134,15 @@ summary{font-size:11px}
 .split img{margin:36px 0 20px}
 .pair img{grid-column:1/-1;height:32vw}
 
-#photos{margin:38px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.gallery-filters{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:32px auto 22px}
+.gallery-filters button{display:block;min-height:44px;padding:10px 22px;border:1px solid var(--line);background:transparent;color:#fff6e6;font:600 12px Figtree,sans-serif;text-transform:uppercase;letter-spacing:.1em;cursor:pointer;transition:background-color .2s,border-color .2s}
+.gallery-filters button:hover{border-color:var(--gold)}
+.gallery-filters button[aria-pressed=true]{background:var(--gold);color:#15120e;border-color:var(--gold)}
+@media(max-width:760px){
+.gallery-filters{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.gallery-filters button{font-size:11px;letter-spacing:.05em;padding:8px 2px}
+}
+#photos{margin:0 0 38px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 
 #photos button,dialog button{display:block;background:none;border:0;cursor:pointer;padding:0;overflow:hidden}
 
@@ -150,6 +158,8 @@ dialog button{position:absolute;right:8px;top:8px;color:white;background:#000a;f
 @media(max-width:720px){.hero{height:70%;object-position:52% center}
 .shade{background:linear-gradient(#0d0a08 30%,#0d0a08d9 41%,transparent 63%,transparent 74%,#090807 92%)}
 #photos{grid-template-columns:1fr 1fr;gap:8px}
+#photos button:last-child:nth-child(odd){grid-column:1/-1}
+#photos button:last-child:nth-child(odd) img{aspect-ratio:16/9}
 .pair img{height:70vw}
 
 
@@ -196,7 +206,7 @@ nav.open{max-height:calc(100dvh - 76px);overflow:auto}
 .catalogue .prices{color:var(--gold)}
 @media(max-width:720px){.catalogue li a{flex-wrap:wrap;gap:6px 14px}}
 .brand {display:block;flex-shrink:0}
-.brand img {width:clamp(124px,12vw,185px);height:auto;display:block}
+.brand img {width:clamp(152px,14vw,214px);height:auto;display:block}
 .visit-actions{display:grid;gap:16px;width:min(100%,320px);margin-bottom:25px}
 .visit-actions .btn{width:100%;min-height:52px;padding:12px 14px}
 .directions{gap:10px;background:transparent}
@@ -211,7 +221,7 @@ nav.open{max-height:calc(100dvh - 76px);overflow:auto}
 .menu-switch a {padding:9px 20px;border:1px solid var(--line)}
 .menu-switch a[aria-current] {color:#15120e;background:var(--gold)}
 .menu-page input,.menu-page select,.menu-page button {border:1px solid var(--line);background:#191713;color:#fff6e6;min-width:0;font:inherit;padding:12px 16px;max-width:100%}
-.menu-page button {display:block;color:var(--gold);padding:8px 15px}
+.menu-page button {display:block;min-height:44px;cursor:pointer;color:var(--gold);padding:8px 15px}
 .menu-page button:disabled {opacity:.4;cursor:default}
 .menu-tools input {flex:1}
 .menu-page input::placeholder{color:#b7ada0}
@@ -223,6 +233,7 @@ nav.open{max-height:calc(100dvh - 76px);overflow:auto}
 .dish-list span {font:inherit;max-width:160px;text-align:right}
 .dish-list p {grid-column:1/-1;margin:0;font-size:15px;color:#bcb6aa}
 .drink-controls select {flex:1}
+.drink-controls output{white-space:nowrap}
 .drink-sheet {max-width:880px;margin:0 auto 42px;overflow:auto}
 .drink-sheet img {width:100%;height:auto;display:block}
 .drink-sheet.enlarged img {width:1450px;max-width:none}
@@ -237,7 +248,7 @@ nav.open{max-height:calc(100dvh - 76px);overflow:auto}
 .menu-bar .link{padding:10px 0}
 .dish-list span{max-width:110px}
 }
-@media(max-width:420px){.brand img{width:29vw}header .btn{letter-spacing:.04em;padding:11px 12px}}
+@media(max-width:420px){.brand img{width:35vw}header .btn{letter-spacing:.04em;padding:11px 12px}}
 
 .developer-credit {
   display: flex;

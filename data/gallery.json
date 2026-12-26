@@ -1,78 +1,107 @@
 [
   {
     "src": "/photos/DSC04007-960.webp",
-    "alt": "The bar under the illuminated ceiling"
+    "alt": "The bar under the illuminated ceiling",
+    "category": "Bar"
   },
   {
     "src": "/photos/DSC04057-960.webp",
-    "alt": "Aromatic starters with lime"
+    "alt": "Aromatic starters with lime",
+    "category": "Food"
   },
   {
     "src": "/photos/DSC04084-960.webp",
-    "alt": "Citrus cocktail"
+    "alt": "Citrus cocktail",
+    "category": "Drinks"
   },
   {
     "src": "/photos/DSC04002-960.webp",
-    "alt": "Outdoor seating on the terrace"
+    "alt": "Outdoor seating on the terrace",
+    "category": "Outdoors"
+  },
+  {
+    "src": "/photos/DSC04014-960.webp",
+    "alt": "The illuminated back bar framed by the sculpted ceiling",
+    "category": "Bar"
   },
   {
     "src": "/photos/DSC04039-960.webp",
-    "alt": "Inside the ZYXX lounge"
+    "alt": "Inside the ZYXX lounge",
+    "category": "Interiors"
   },
   {
     "src": "/photos/DSC04053-960.webp",
-    "alt": "An assortment of starters"
+    "alt": "An assortment of starters",
+    "category": "Food"
   },
   {
     "src": "/photos/DSC04081-960.webp",
-    "alt": "Tall cocktail with an orange garnish"
+    "alt": "Tall cocktail with an orange garnish",
+    "category": "Drinks"
   },
   {
     "src": "/photos/DSC03978-960.webp",
-    "alt": "ZYXX entrance"
+    "alt": "ZYXX entrance",
+    "category": "Outdoors"
   },
   {
     "src": "/photos/DSC04033-960.webp",
-    "alt": "Pendant lights above a booth"
+    "alt": "Pendant lights above a booth",
+    "category": "Interiors"
+  },
+  {
+    "src": "/photos/DSC04008-960.webp",
+    "alt": "A side view of the bar from the lounge seating",
+    "category": "Bar"
   },
   {
     "src": "/photos/DSC04078-960.webp",
-    "alt": "Steamed bites and dipping sauces"
+    "alt": "Steamed bites and dipping sauces",
+    "category": "Food"
   },
   {
     "src": "/photos/DSC04011-2160.webp",
-    "alt": "The dining room"
+    "alt": "The dining room",
+    "category": "Interiors"
   },
   {
     "src": "/photos/DSC04102-960.webp",
-    "alt": "Cocktail in a coupe glass"
+    "alt": "Cocktail in a coupe glass",
+    "category": "Drinks"
   },
   {
     "src": "/photos/DSC04020-960.webp",
-    "alt": "Egyptian reliefs in the dining room"
+    "alt": "Egyptian reliefs in the dining room",
+    "category": "Interiors"
   },
   {
     "src": "/photos/DSC04090-960.webp",
-    "alt": "A freshly poured beer"
+    "alt": "A freshly poured beer",
+    "category": "Drinks"
   },
   {
     "src": "/photos/DSC04003-960.webp",
-    "alt": "Tables along the arches"
+    "alt": "Tables along the arches",
+    "category": "Outdoors"
   },
   {
     "src": "/photos/DSC03993-960.webp",
-    "alt": "Entrance from the promenade"
+    "alt": "Entrance from the promenade",
+    "category": "Outdoors"
   },
   {
     "src": "/photos/DSC04035-960.webp",
-    "alt": "Soft light over a table for two"
+    "alt": "Soft light over a table for two",
+    "category": "Interiors"
   },
   {
     "src": "/photos/DSC03982-960.webp",
-    "alt": "The terrace walkway"
+    "alt": "The terrace walkway",
+    "category": "Outdoors"
   },
   {
     "src": "/photos/DSC03997-960.webp",
-    "alt": "The ZYXX facade"
+    "alt": "The ZYXX facade",
+    "category": "Outdoors"
   }
 ]
